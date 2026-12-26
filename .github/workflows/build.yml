@@ -120,6 +120,9 @@ jobs:
           python -m pip install playwright pyright
           python -m playwright install chromium
 
+      - name: Build frontend distribution
+        run: npm run dist
+
       - name: Frontend unit tests
         run: npm test
 
@@ -131,9 +134,6 @@ jobs:
           python tests/native_themes.py
           python tests/native_tools.py
           python tests/native_devtools.py
-
-      - name: Build frontend distribution
-        run: npm run dist
 
       - name: Rust backend tests
         run: cargo test --manifest-path src-tauri/Cargo.toml --locked
