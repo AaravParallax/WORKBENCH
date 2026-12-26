@@ -13,5 +13,5 @@ def runs(policy):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     assert runs(csp), "preview scripts blocked"
-    assert not runs(csp.replace("script-src 'self'", "script-src 'self' 'nonce-x'")), "control failed"
-    print("PASS preview scripts run; a Tauri-style nonce would block them")
+    assert not runs(csp.replace(" 'unsafe-inline'", "")), "control failed"
+    print("PASS preview scripts run only when inline scripts are allowed")
