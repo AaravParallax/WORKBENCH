@@ -14,6 +14,7 @@ struct Session {
     output: Receiver<Vec<u8>>,
     input_thread: Option<thread::JoinHandle<()>>,
     reader_thread: Option<thread::JoinHandle<()>>,
+    exited_at: Option<std::time::Instant>, // when the shell was first seen ended
 }
 #[derive(Default)]
 pub struct Terminals { next: u32, map: HashMap<u32, Session> }
@@ -89,7 +90,7 @@ impl Terminals {
         self.next += 1;
         self.map.insert(self.next, Session {
             master: pair.master, child, input, output,
-            input_thread: Some(input_thread), reader_thread: Some(reader_thread),
+            input_thread: Some(input_thread), reader_thread: Some(reader_thread), exited_at: None,
         });
         Ok(self.next)
     }
@@ -100,11 +101,13 @@ impl Terminals {
     pub fn read(&mut self, id: u32) -> Result<(Vec<u8>, Option<u32>), String> {
         let s = self.get(id)?;
         let exit = s.child.try_wait().map_err(|e| e.to_string())?.map(|x| x.exit_code());
+        if exit.is_some() && s.exited_at.is_none() { s.exited_at = Some(std::time::Instant::now()); }
         let out: Vec<u8> = s.output.try_iter().take(64).flatten().collect();
-        // Do not announce exit until the PTY reader has reached EOF. Otherwise
-        // bytes still buffered by the OS can be lost after the UI stops polling.
+        // Prefer to wait for the PTY reader's EOF so buffered bytes are not lost. ConPTY can keep
+        // the output pipe open after the shell exits, so allow a short grace period before reporting.
         let reader_done = s.reader_thread.as_ref().map_or(true, |t| t.is_finished());
-        let done = if out.is_empty() && reader_done { exit } else { None };
+        let grace_over = s.exited_at.is_some_and(|t| t.elapsed() >= std::time::Duration::from_millis(500));
+        let done = if out.is_empty() && (reader_done || grace_over) { exit } else { None };
         Ok((out, done))
     }
     pub fn close(&mut self, id: u32) {
