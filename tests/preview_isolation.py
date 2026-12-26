@@ -16,6 +16,7 @@ PROBE = """<p id=s>x</p><script>
 const r = {};
 try { r.parentTitle = String(parent.document.title); } catch (e) { r.parentTitle = 'blocked'; }
 r.origin = location.origin;
+r.before = document.getElementById('s').textContent;
 try { top.location.href = 'http://app/escaped'; r.nav = 'allowed'; } catch (e) { r.nav = 'blocked'; }
 document.getElementById('s').textContent = 'ran';
 parent.postMessage({ wbPreview: r, text: document.getElementById('s').textContent }, '*');
@@ -26,8 +27,9 @@ def ok(cond, name):
     assert cond, name
     print('PASS', name, flush=True)
 
+# Test-only: routed pages count as public, so Chrome blocks their loopback preview frame. Production policy is unchanged.
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=os.environ.get('CHROME'))
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME'), args=["--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests"])
     g = b.new_page(service_workers='block', viewport={'width': 1280, 'height': 900})
     g.expose_function('rust', invoke); g.add_init_script(INIT); g.route('http://app/**', serve)
     g.on('dialog', lambda d: d.accept())
@@ -52,6 +54,6 @@ with sync_playwright() as p:
     ok(g.url.startswith('http://app/'), 'app page URL is unchanged after preview ran')
 
     second = show(PROBE_V2)
-    ok(second['text'] == 'v2', 'preview updates after source changes')
+    ok(second['wbPreview']['before'] == 'v2', 'preview shows the updated source')
     print('ALL PREVIEW ISOLATION CHECKS PASSED')
     b.close()

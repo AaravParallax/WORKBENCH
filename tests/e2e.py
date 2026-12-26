@@ -12,8 +12,9 @@ CSP = json.loads((ROOT / 'src-tauri/tauri.conf.json').read_text())['app']['secur
 def serve(r):
     f = ROOT / (r.request.url.split('app/')[1] or 'index.html')
     r.fulfill(body=f.read_bytes(), content_type=mimetypes.guess_type(f.name)[0] or 'text/plain', headers={'content-security-policy': CSP}) if f.is_file() else r.fulfill(status=404)
+# Test-only: routed pages count as public, so Chrome blocks their loopback preview frame. Production policy is unchanged.
 with sync_playwright() as p:
-    g = p.chromium.launch().new_page(service_workers='block'); errs = []
+    g = p.chromium.launch(args=["--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests"]).new_page(service_workers='block'); errs = []
     g.on('pageerror', lambda e: errs.append(str(e))); g.add_init_script(MOCK); g.route('http://app/**', serve)
     wait = lambda: g.wait_for_timeout(400)
     def type_end(t): g.click('.view-lines'); g.keyboard.press('Control+End'); g.keyboard.type(t); wait()
