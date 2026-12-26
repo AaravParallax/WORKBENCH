@@ -125,6 +125,16 @@ jobs:
           Get-ChildItem (Join-Path $scripts 'pyright*') | Format-Table Name, FullName
           python -m playwright install chromium
 
+      # The app starts Python intelligence with `pyright-langserver`, which ships in the npm package.
+      - name: Install Pyright language server
+        shell: pwsh
+        run: |
+          npm install -g pyright --no-audit --no-fund
+          $npmBin = (npm prefix -g).Trim()
+          $npmBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          $env:PATH = "$npmBin;$env:PATH"
+          Get-Command pyright-langserver | Format-List Source
+
       - name: Build frontend distribution
         run: npm run dist
 
