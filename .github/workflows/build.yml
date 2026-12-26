@@ -2,6 +2,8 @@ name: WORKBENCH Windows verification
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
