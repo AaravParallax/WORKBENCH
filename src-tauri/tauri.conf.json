@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "WORKBENCH",
+  "version": "8.0.0-alpha.6",
+  "identifier": "com.aarav.workbench",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm run dist",
+    "beforeDevCommand": "npm run dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "WORKBENCH \u2014 by Aarav",
+        "width": 1150,
+        "height": 720,
+        "minWidth": 640,
+        "minHeight": 420
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; worker-src 'self' blob:; frame-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Aarav",
+    "category": "DeveloperTool",
+    "shortDescription": "Build. Run. Refine. A local-first desktop development environment.",
+    "longDescription": "WORKBENCH is a local-first desktop IDE powered by Tauri 2, Rust, Monaco Editor, xterm.js, Git, debugging, multi-language LSP integration and an optional AI Coding Studio.",
+    "copyright": "Copyright (c) 2026 Aarav",
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  }
+}
