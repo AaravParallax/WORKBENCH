@@ -60,7 +60,12 @@ with sync_playwright() as p:
 
     # Python language server
     g.keyboard.press('Alt+2'); g.click('.tree-file:has-text("main.py")'); wait()
-    cmd('start python language server'); until("window.wbLsp === 'ready'")
+    cmd('start python language server')
+    try: until("window.wbLsp === 'ready'")
+    except Exception:
+        print('LSP last notice:', g.evaluate("window.wbLspLast"), flush=True)
+        print('LSP status:', g.evaluate("window.WBLsp ? WBLsp.status() : null"), flush=True)
+        raise
     until("monaco.editor.getModelMarkers({owner:'lsp'}).length > 0")
     ok(any('str' in m for m in g.evaluate("monaco.editor.getModelMarkers({owner:'lsp'}).map(m=>m.message)")), 'Pyright reports the type error')
     g.locator('.view-line:has-text("greet(\'b\')")').click(); g.keyboard.press('Home'); g.keyboard.press('ArrowRight')

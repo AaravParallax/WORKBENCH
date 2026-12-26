@@ -16,7 +16,7 @@
   const uriFor = (root, path) => root + "/" + path.split("/").map(encodeURIComponent).join("/");
   const norm = uri => decodeURIComponent(uri).replace(/^file:\/\/\/([a-z]):/i, (_, d) => `file:///${d.toLowerCase()}:`);
   const range = r => new monaco.Range(r.start.line + 1, r.start.character + 1, r.end.line + 1, r.end.character + 1);
-  const notifyUser = message => window.WBTools.notify?.(message) || console.info(message);
+  const notifyUser = message => { window.wbLspLast = message; window.WBTools.notify?.(message) || console.info(message); };
   function makeSession(key) {
     return { key, profile: profiles[key], proc: null, rootUri: "", buffer: new Uint8Array(0), seq: 0, queue: Promise.resolve(), ready: false, pending: new Map(), opened: new Map(), polling: false };
   }
@@ -36,6 +36,7 @@
   }
   function byUri(s, uri) { return [...s.opened.values()].find(o => norm(o.uri) === norm(uri)); }
   function receive(s, m) {
+    if (m.error) notifyUser(`${s.profile.label} server error ${m.error.code ?? ""}: ${m.error.message ?? JSON.stringify(m.error)}`);
     if (m.method && m.id !== undefined) return send(s, { id: m.id, result: m.method === "workspace/configuration" ? (m.params?.items || []).map(() => null) : null });
     if (m.method === "textDocument/publishDiagnostics") {
       const o = byUri(s, m.params.uri); if (!o || o.model.isDisposed()) return;
