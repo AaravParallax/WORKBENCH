@@ -30,7 +30,7 @@ fn main() {
             "run_start" => procs.start(ws.root(), &a[1]).map(|id| id.to_string()),
             "run_poll" => procs.poll(a[1].parse().unwrap()).map(|(t, c)| format!("{}\0{t}", c.map_or(String::new(), |c| c.to_string()))),
             "run_stop" => procs.stop(a[1].parse().unwrap()).map(|_| String::new()),
-            "service_start" => procs.service(ws.root(), &a[1]).map(|id| format!("{id}\0{}", ws.root().display())),
+            "service_start" => procs.service(ws.root(), &a[1]).map(|id| format!("{id}\0{}", runner::plain(ws.root()).display())),
             "service_send" => procs.send(a[1].parse().unwrap(), &a[2]).map(|_| String::new()),
             "git_op" => git::run(ws.root(), &a[1], &a[2]),
             other => Err(format!("unknown command {other}")),

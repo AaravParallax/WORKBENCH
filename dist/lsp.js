@@ -132,7 +132,7 @@
     const s = getSession(key); if (s.proc) return notifyUser(`${s.profile.label} language server is already running`);
     try {
       let dir; [s.proc, dir] = await invoke("service_start", { id: folder().id, name: s.profile.service });
-      const slashed = dir.replace(/\\/g, "/"); s.rootUri = "file://" + (slashed.startsWith("/") ? "" : "/") + slashed.split("/").map(encodeURIComponent).join("/");
+      const slashed = dir.replace(/^\\\\\?\\/, "").replace(/\\/g, "/"); s.rootUri = "file://" + (slashed.startsWith("/") ? "" : "/") + slashed.split("/").map(encodeURIComponent).join("/");
       registerProviders(); poll(s);
       const r = await request(s, "initialize", { processId: null, rootUri: s.rootUri, workspaceFolders: [{ uri: s.rootUri, name: folder().name }], capabilities: { textDocument: { completion: { completionItem: { snippetSupport: false } }, hover: { contentFormat: ["markdown", "plaintext"] }, publishDiagnostics: {}, definition: {}, references: {}, documentSymbol: { hierarchicalDocumentSymbolSupport: true } } } });
       if (!r) throw new Error("No initialize response");
