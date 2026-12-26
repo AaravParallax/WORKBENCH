@@ -376,14 +376,15 @@
     // Desktop: the preview is served from its own loopback origin under its own policy (preview.rs).
     // Browser preview (no native bridge) keeps the srcdoc behaviour.
     async function renderPreview(code) {
-      const invoke = window.WBTools?.invoke;
+      const invoke = window.__TAURI_INTERNALS__?.invoke;
       if (!invoke) { previewFrame.removeAttribute("src"); previewFrame.srcdoc = code; return; }
       try { previewFrame.removeAttribute("srcdoc"); previewFrame.src = await invoke("preview_set", { html: code }); }
       catch (e) { previewFrame.removeAttribute("src"); previewFrame.srcdoc = "<p>Preview unavailable: " + String(e).replace(/[<&]/g, c => c === "<" ? "&lt;" : "&amp;") + "</p>"; }
     }
 
     document.getElementById("btn-browser").addEventListener("click", async () => {
-      if (window.WBTools?.invoke) { window.open(await window.WBTools.invoke("preview_set", { html: codeInput.value }), "_blank"); return; }
+      const invoke = window.__TAURI_INTERNALS__?.invoke;
+      if (invoke) { window.open(await invoke("preview_set", { html: codeInput.value }), "_blank"); return; }
       const src = codeInput.value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
       const page = `<!doctype html><meta charset="utf-8"><title>Preview</title><iframe sandbox="allow-scripts allow-forms" style="position:fixed;inset:0;width:100%;height:100%;border:0" srcdoc="${src}"></iframe>`;
       const blob = new Blob([page], { type: "text/html;charset=utf-8" });

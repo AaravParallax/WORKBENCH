@@ -1,5 +1,5 @@
 # Run: pip install playwright && playwright install chromium && python tests/e2e.py
-import json, mimetypes, pathlib
+import json, mimetypes, os, pathlib, re
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MOCK = """window.W={'a.js':'let a = 1;\\r\\n','b.txt':'needle here'};
@@ -8,14 +8,19 @@ const dir=(n,p)=>({name:n,kind:'directory',async *entries(){for(const k in W)if(
 getDirectoryHandle:async d=>dir(d,p+d+'/'),removeEntry:async f=>{delete W[p+f]},
 getFileHandle:async(f,o)=>{const k=p+f;if(!(k in W)){if(!o?.create)throw new DOMException('x','NotFoundError');W[k]=''}return h(k,f)}});
 window.showDirectoryPicker=async()=>dir('proj','');"""
+PREVIEW_BRIDGE = """window.__TAURI_INTERNALS__={invoke:async(c,a)=>{if(c==='preview_set'){const id=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);await window.wbStorePreview(id,a.html);return 'http://127.0.0.1:9999/'+id}throw new Error('not in this test: '+c)}};"""
 CSP = json.loads((ROOT / 'src-tauri/tauri.conf.json').read_text())['app']['security']['csp']
+PREVIEW_POLICY = re.search(r'pub const POLICY: &str = "(.*?)";', (ROOT / 'src-tauri/src/preview.rs').read_text()).group(1)
+PREVIEWS = {}
 def serve(r):
     f = ROOT / (r.request.url.split('app/')[1] or 'index.html')
     r.fulfill(body=f.read_bytes(), content_type=mimetypes.guess_type(f.name)[0] or 'text/plain', headers={'content-security-policy': CSP}) if f.is_file() else r.fulfill(status=404)
 # Test-only: routed pages count as public, so Chrome blocks their loopback preview frame. Production policy is unchanged.
 with sync_playwright() as p:
-    g = p.chromium.launch(args=["--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests"]).new_page(service_workers='block'); errs = []
+    g = p.chromium.launch(executable_path=os.environ.get('CHROME'), args=["--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests"]).new_page(service_workers='block'); errs = []
     g.on('pageerror', lambda e: errs.append(str(e))); g.add_init_script(MOCK); g.route('http://app/**', serve)
+    g.expose_function('wbStorePreview', lambda id, html: PREVIEWS.__setitem__(id, html))
+    g.route('http://127.0.0.1:9999/**', lambda r: r.fulfill(body=PREVIEWS.get(r.request.url.rsplit('/', 1)[1], ''), status=200 if r.request.url.rsplit('/', 1)[1] in PREVIEWS else 404, headers={'content-type': 'text/html; charset=utf-8', 'content-security-policy': PREVIEW_POLICY}))
     wait = lambda: g.wait_for_timeout(400)
     def type_end(t): g.click('.view-lines'); g.keyboard.press('Control+End'); g.keyboard.type(t); wait()
     def save(): g.keyboard.press('Control+s'); wait()
@@ -28,8 +33,10 @@ with sync_playwright() as p:
     assert g.inner_text('#setting-font-value') == '16px'; print('PASS font size control')
     g.keyboard.press('Alt+2'); g.keyboard.press('Control+b')
     g.click('.view-lines'); g.keyboard.insert_text('<p>a</p><script>document.querySelector("p").textContent="ran"</script>'); wait()
-    g.keyboard.press('Alt+3')
+    g.evaluate(PREVIEW_BRIDGE)
+    g.keyboard.press('Alt+3'); g.evaluate("document.getElementById('preview-refresh').click()"); wait()
     assert g.frame_locator('#preview-frame').locator('p').inner_text() == 'ran'; print('PASS preview script runs under CSP')
+    g.evaluate('delete window.__TAURI_INTERNALS__')
     g.keyboard.press('Alt+2')
     g.click('#sidebar-open-folder'); wait()
     g.once('dialog', lambda d: d.accept('src/new.js')); g.click('#project-new-file'); wait()
