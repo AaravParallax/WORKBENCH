@@ -65,6 +65,8 @@ with sync_playwright() as p:
     except Exception:
         print('LSP last notice:', g.evaluate("window.wbLspLast"), flush=True)
         print('LSP status:', g.evaluate("window.WBLsp ? WBLsp.status() : null"), flush=True)
+        print('LSP server error:', g.evaluate("window.wbLspServerError"), flush=True)
+        print('LSP server log:', g.evaluate("window.wbLspServerLog"), flush=True)
         raise
     until("monaco.editor.getModelMarkers({owner:'lsp'}).length > 0")
     ok(any('str' in m for m in g.evaluate("monaco.editor.getModelMarkers({owner:'lsp'}).map(m=>m.message)")), 'Pyright reports the type error')

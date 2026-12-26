@@ -36,7 +36,8 @@
   }
   function byUri(s, uri) { return [...s.opened.values()].find(o => norm(o.uri) === norm(uri)); }
   function receive(s, m) {
-    if (m.error) notifyUser(`${s.profile.label} server error ${m.error.code ?? ""}: ${m.error.message ?? JSON.stringify(m.error)}`);
+    if (m.error) { window.wbLspServerError = JSON.stringify(m.error); notifyUser(`${s.profile.label} server error ${m.error.code ?? ""}: ${m.error.message ?? JSON.stringify(m.error)}`); }
+    if ((m.method === "window/logMessage" || m.method === "window/showMessage") && m.params) (window.wbLspServerLog ||= []).push(String(m.params.message).slice(0, 300)); if (window.wbLspServerLog?.length > 20) window.wbLspServerLog.splice(0, window.wbLspServerLog.length - 20);
     if (m.method && m.id !== undefined) return send(s, { id: m.id, result: m.method === "workspace/configuration" ? (m.params?.items || []).map(() => null) : null });
     if (m.method === "textDocument/publishDiagnostics") {
       const o = byUri(s, m.params.uri); if (!o || o.model.isDisposed()) return;
@@ -140,5 +141,5 @@
   }
   window.addEventListener("wb-folder", () => sessions.forEach(reset));
   for (const [key, p] of Object.entries(profiles)) commands.push([`Start ${p.label} language server`, "", () => start(key)], [`Stop ${p.label} language server`, "", () => { const s = sessions.get(key); if (s) reset(s); }]);
-  window.WBLsp = { start, stop: key => { const s = sessions.get(key); if (s) reset(s); }, status: () => [...sessions].map(([key, s]) => ({ key, running: !!s.proc, ready: s.ready })) };
+  window.WBLsp = { start, stop: key => { const s = sessions.get(key); if (s) reset(s); }, status: () => [...sessions].map(([key, s]) => ({ key, running: !!s.proc, ready: s.ready, rootUri: s.rootUri })) };
 })();
