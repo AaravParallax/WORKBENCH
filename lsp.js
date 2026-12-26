@@ -121,6 +121,15 @@
         const x = entry(model); if (!x) return null; const r = await request(x.s, "textDocument/definition", position(x.o, pos));
         return [r].flat().filter(Boolean).map(l => { const o = byUri(x.s, l.uri || l.targetUri); return o ? { uri: o.model.uri, range: range(l.range || l.targetSelectionRange) } : null; }).filter(Boolean);
       } });
+      monaco.languages.registerRenameProvider(language, { async provideRenameEdits(model, pos, newName) {
+        const x = entry(model); if (!x) return { edits: [] };
+        const r = await request(x.s, "textDocument/rename", { ...position(x.o, pos), newName });
+        const edits = [];
+        const add = (uri, list) => { const o = byUri(x.s, uri); if (!o) return; for (const e of list || []) edits.push({ resource: o.model.uri, versionId: undefined, textEdit: { range: range(e.range), text: e.newText } }); };
+        for (const [uri, list] of Object.entries(r?.changes || {})) add(uri, list);
+        for (const dc of r?.documentChanges || []) if (dc.textDocument && dc.edits) add(dc.textDocument.uri, dc.edits);
+        return { edits };
+      } });
       monaco.languages.registerReferenceProvider(language, { async provideReferences(model, pos) {
         const x = entry(model); if (!x) return []; const r = await request(x.s, "textDocument/references", { ...position(x.o, pos), context: { includeDeclaration: true } });
         return (r || []).map(l => { const o = byUri(x.s, l.uri); return o ? { uri: o.model.uri, range: range(l.range) } : null; }).filter(Boolean);
