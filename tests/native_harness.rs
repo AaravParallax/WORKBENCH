@@ -7,12 +7,15 @@ mod git;
 mod runner;
 #[path = "../src-tauri/src/workspace.rs"]
 mod workspace;
+#[path = "../src-tauri/src/preview.rs"]
+mod preview;
 use std::io::BufRead;
 use workspace::Workspace;
 
 fn main() {
     let ws = Workspace::open(std::env::args().nth(1).unwrap().as_ref()).unwrap();
     let mut procs = runner::Runner::default();
+    let preview = preview::Preview::start().unwrap();
     for line in std::io::stdin().lock().lines() {
         let line = line.unwrap();
         let a: Vec<String> = line.split('\t').map(|h| {
@@ -33,6 +36,7 @@ fn main() {
             "service_start" => procs.service(ws.root(), &a[1]).map(|id| format!("{id}\0{}", runner::plain(ws.root()).display())),
             "service_send" => procs.send(a[1].parse().unwrap(), &a[2]).map(|_| String::new()),
             "git_op" => git::run(ws.root(), &a[1], &a[2]),
+            "preview_set" => preview.set(&a[1]),
             other => Err(format!("unknown command {other}")),
         };
         let (tag, body) = match out { Ok(s) => ("ok", s), Err(e) => ("err", e) };

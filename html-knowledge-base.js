@@ -229,7 +229,7 @@
       }).join("");
 
       // Update Live Output Frame
-      if (typeof livePreview === "undefined" || livePreview) { if (isHtmlFile) previewFrame.srcdoc = code; }
+      if (typeof livePreview === "undefined" || livePreview) { if (isHtmlFile) renderPreview(code); }
 
       // Update Status Badge & Bottom Console
       if (errors.length === 0) {
@@ -373,7 +373,17 @@
     }
 
 
-    document.getElementById("btn-browser").addEventListener("click", () => {
+    // Desktop: the preview is served from its own loopback origin under its own policy (preview.rs).
+    // Browser preview (no native bridge) keeps the srcdoc behaviour.
+    async function renderPreview(code) {
+      const invoke = window.WBTools?.invoke;
+      if (!invoke) { previewFrame.removeAttribute("src"); previewFrame.srcdoc = code; return; }
+      try { previewFrame.removeAttribute("srcdoc"); previewFrame.src = await invoke("preview_set", { html: code }); }
+      catch (e) { previewFrame.removeAttribute("src"); previewFrame.srcdoc = "<p>Preview unavailable: " + String(e).replace(/[<&]/g, c => c === "<" ? "&lt;" : "&amp;") + "</p>"; }
+    }
+
+    document.getElementById("btn-browser").addEventListener("click", async () => {
+      if (window.WBTools?.invoke) { window.open(await window.WBTools.invoke("preview_set", { html: codeInput.value }), "_blank"); return; }
       const src = codeInput.value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
       const page = `<!doctype html><meta charset="utf-8"><title>Preview</title><iframe sandbox="allow-scripts allow-forms" style="position:fixed;inset:0;width:100%;height:100%;border:0" srcdoc="${src}"></iframe>`;
       const blob = new Blob([page], { type: "text/html;charset=utf-8" });
@@ -414,7 +424,7 @@
     const commands=[
       ["New file","Ctrl+N",()=>newDoc()], ["Open HTML file","Ctrl+O",()=>fileInput.click()], ["Save current file","Ctrl+S",saveHtmlFile],
       ["Find in current file","Ctrl+F",openFind], ["Toggle live preview","",()=>{livePreview=!livePreview;document.getElementById("preview-state").textContent=livePreview?"Auto":"Paused";notify(livePreview?"Live preview enabled":"Live preview paused");}],
-      ["Refresh preview","",()=>{previewFrame.srcdoc=codeInput.value;notify("Preview refreshed");}],
+      ["Refresh preview","",()=>{renderPreview(codeInput.value);notify("Preview refreshed");}],
       ["Switch theme","",()=>{const values=["dark","light","warm"];const next=values[(values.indexOf(themeSelect.value)+1)%values.length];themeSelect.value=next;themeSelect.dispatchEvent(new Event("change"));}],
       ["Toggle settings","",()=>settingsPanel.classList.toggle("open")], ["Export HTML","",saveHtmlFile],
     ];
@@ -433,11 +443,11 @@
     document.getElementById("setting-font-down").addEventListener("click",()=>document.getElementById("btn-font-dec").click());
     document.getElementById("setting-wrap").addEventListener("change",e=>{codeInput.style.whiteSpace=e.target.checked?"pre-wrap":"pre";highlightLayer.style.whiteSpace=e.target.checked?"pre-wrap":"pre";localStorage.setItem("rustypad_wrap",String(e.target.checked));});
     document.getElementById("setting-autosave").addEventListener("change",e=>{autoSave=e.target.checked;persistDocs();});
-    document.getElementById("setting-live").addEventListener("change",e=>{livePreview=e.target.checked;if(livePreview)previewFrame.srcdoc=codeInput.value;document.getElementById("preview-state").textContent=livePreview?"Auto":"Paused";});
+    document.getElementById("setting-live").addEventListener("change",e=>{livePreview=e.target.checked;if(livePreview)renderPreview(codeInput.value);document.getElementById("preview-state").textContent=livePreview?"Auto":"Paused";});
     document.getElementById("btn-font-inc").addEventListener("click",()=>document.getElementById("setting-font-value").textContent=fontSize+"px");
     document.getElementById("btn-font-dec").addEventListener("click",()=>document.getElementById("setting-font-value").textContent=fontSize+"px");
     document.getElementById("preview-size").addEventListener("change",e=>{previewFrame.style.width=e.target.value;});
-    document.getElementById("preview-refresh").addEventListener("click",()=>{previewFrame.srcdoc=codeInput.value;});
+    document.getElementById("preview-refresh").addEventListener("click",()=>{renderPreview(codeInput.value);});
     const previousSave=saveHtmlFile;
     saveHtmlFile=function(doc){previousSave(doc);const d=doc||docs.find(x=>x.id===activeDoc);if(d){if(!doc)d.code=codeInput.value;d.saved=d.code;renderTabs();persistDocs();}notify("File exported");};
     // Ensure legacy New/Open actions are reflected in the document workspace.
@@ -542,8 +552,8 @@
       ["Open project folder","",()=>document.getElementById("project-input").click()],
       ["Save current file","Ctrl+S",saveCurrentFile],
       ["Find in current file","Ctrl+F",openFind],
-      ["Refresh live preview","",()=>{previewFrame.srcdoc=codeInput.value;notify("Preview refreshed");}],
-      ["Toggle live preview","",()=>{livePreview=!livePreview;document.getElementById("preview-state").textContent=livePreview?"Auto":"Paused";if(livePreview)previewFrame.srcdoc=codeInput.value;notify(livePreview?"Live preview enabled":"Live preview paused");}],
+      ["Refresh live preview","",()=>{renderPreview(codeInput.value);notify("Preview refreshed");}],
+      ["Toggle live preview","",()=>{livePreview=!livePreview;document.getElementById("preview-state").textContent=livePreview?"Auto":"Paused";if(livePreview)renderPreview(codeInput.value);notify(livePreview?"Live preview enabled":"Live preview paused");}],
       ["Switch theme","",()=>{const values=["dark","light","warm"];const next=values[(values.indexOf(themeSelect.value)+1)%values.length];themeSelect.value=next;themeSelect.dispatchEvent(new Event("change"));}],
       ["Toggle settings","",()=>settingsPanel.classList.toggle("open")],
       ["Export HTML","",saveHtmlFile]

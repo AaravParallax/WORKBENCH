@@ -3,7 +3,7 @@ import pathlib, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KEYS = {'ws_move': ['from', 'to'], 'ws_write': ['path', 'text', 'expected'], 'run_start': ['command'],
         'run_poll': ['proc'], 'run_stop': ['proc'], 'git_op': ['op', 'arg'],
-        'service_start': ['name'], 'service_send': ['proc', 'data']}
+        'service_start': ['name'], 'service_send': ['proc', 'data'], 'preview_set': ['html']}
 INIT = "window.__TAURI_INTERNALS__={invoke:async(c,a)=>{const r=await rust(c,a||{});if('err' in r)throw r.err;return r.ok}}"
 
 def bridge(tmp, project):

@@ -1,6 +1,7 @@
 //! Native commands. The page never supplies a root: only the OS folder dialog does.
 mod ai;
 mod git;
+mod preview;
 mod runner;
 mod terminal;
 mod workspace;
@@ -107,6 +108,11 @@ async fn run_start(app: tauri::AppHandle, open: State<'_, Open>, run: State<'_, 
     }
     run.0.lock().map_err(|e| e.to_string())?.start(&dir, &command)
 }
+/// The HTML preview runs from its own loopback origin under its own policy (see preview.rs).
+#[tauri::command]
+fn preview_set(preview: State<'_, preview::Preview>, html: String) -> Result<String, String> {
+    preview.set(&html)
+}
 #[tauri::command(async)]
 fn run_poll(run: State<'_, Run>, proc: u32) -> Result<(String, Option<i32>), String> {
     run.0.lock().map_err(|e| e.to_string())?.poll(proc)
@@ -181,7 +187,8 @@ pub fn run() {
         .manage(ai::Jobs::default())
         .manage(Run::default())
         .manage(Term::default())
-        .invoke_handler(tauri::generate_handler![ws_open, ws_list, ws_read, ws_context, ws_write, ws_mkdir, ws_move, ws_delete, run_start, run_poll, run_stop, git_op, service_start, service_send, term_shells, term_open, term_write, term_read, term_resize, term_close, ai::ai_store_key, ai::ai_remove_key, ai::ai_health, ai::ai_usage, ai::ai_chat_start, ai::ai_poll, ai::ai_cancel, ai_apply_edit])
+        .manage(preview::Preview::start().expect("preview server could not start"))
+        .invoke_handler(tauri::generate_handler![preview_set, ws_open, ws_list, ws_read, ws_context, ws_write, ws_mkdir, ws_move, ws_delete, run_start, run_poll, run_stop, git_op, service_start, service_send, term_shells, term_open, term_write, term_read, term_resize, term_close, ai::ai_store_key, ai::ai_remove_key, ai::ai_health, ai::ai_usage, ai::ai_chat_start, ai::ai_poll, ai::ai_cancel, ai_apply_edit])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {
