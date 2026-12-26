@@ -68,8 +68,8 @@ with sync_playwright() as p:
         print('LSP server error:', g.evaluate("window.wbLspServerError"), flush=True)
         print('LSP server log:', g.evaluate("window.wbLspServerLog"), flush=True)
         raise
-    until("monaco.editor.getModelMarkers({owner:'lsp'}).length > 0")
-    ok(any('str' in m for m in g.evaluate("monaco.editor.getModelMarkers({owner:'lsp'}).map(m=>m.message)")), 'Pyright reports the type error')
+    until("monaco.editor.getModelMarkers({owner:'lsp-python'}).length > 0")
+    ok(any('str' in m for m in g.evaluate("monaco.editor.getModelMarkers({owner:'lsp-python'}).map(m=>m.message)")), 'Pyright reports the type error')
     g.locator('.view-line:has-text("greet(\'b\')")').click(); g.keyboard.press('Home'); g.keyboard.press('ArrowRight')
     g.keyboard.press('F12'); wait(1500); ok(g.evaluate('wbEditor.getPosition().lineNumber') == 1, 'go to definition')
     g.keyboard.press('Control+k'); g.keyboard.press('Escape'); g.evaluate("wbEditor.focus(); wbEditor.setPosition({lineNumber:5,column:2})")
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     ok(g.evaluate('wbEditor.getValue()').count('welcome') == 3, 'rename symbol updates all uses')
     g.evaluate("wbEditor.focus(); wbEditor.setPosition({lineNumber:6,column:1})"); g.keyboard.press('Control+End'); g.keyboard.type('welco'); g.keyboard.press('Control+Space'); wait(2000)
     ok('welcome' in g.inner_text('.suggest-widget'), 'completion comes from the server'); g.keyboard.press('Escape'); g.screenshot(path=str(SHOTS / 'python.png'))
-    cmd('stop python language server'); ok(g.evaluate("monaco.editor.getModelMarkers({owner:'lsp'}).length") == 0, 'stopping clears diagnostics')
+    cmd('stop python language server'); ok(g.evaluate("monaco.editor.getModelMarkers({owner:'lsp-python'}).length") == 0, 'stopping clears diagnostics')
 
     # Advanced Git, with a local bare repository as the remote
     (PROJ / 'f.txt').write_text('base\n'); sh('init', '-q', '-b', 'main'); sh('add', '.'); sh('commit', '-qm', 'base')
