@@ -1,0 +1,44 @@
+name: Rust core tests
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustc --edition 2021 --test src-tauri/src/workspace.rs -o wbtest.exe
+      - run: ./wbtest.exe
+        shell: bash
+      - run: rustc --edition 2021 --test tests/native_harness.rs -o wbtools.exe
+      - run: ./wbtools.exe --test-threads=1
+        shell: bash
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm install
+      - run: npx tauri build --debug --no-bundle
+  browser-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pip install playwright pyright
+      - run: playwright install chromium
+      - run: python tests/e2e.py
+      - run: python tests/native_themes.py
+      - run: python tests/native_tools.py
+      - run: python tests/native_devtools.py
