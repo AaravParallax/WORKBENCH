@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORKBENCH — by Aarav</title>
+  <link rel="icon" type="image/svg+xml" href="assets/workbench-mark.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body data-theme="dark">
+
+  <!-- Top Toolbar -->
+  <header class="toolbar">
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-icon"><img src="assets/workbench-mark.svg" alt="WORKBENCH" width="24" height="24" /></div>
+        <div class="brand-title-wrap">
+          <span>WORKBENCH</span>
+          <span class="brand-author">BUILD. RUN. REFINE. · BY AARAV</span>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button id="btn-new" title="New Blank File (Ctrl+N)">New</button>
+        <button id="btn-open" title="Open HTML file (Ctrl+O)">Open file</button>
+        <button id="btn-open-project" title="Open a project folder">Open folder</button>
+        <button id="btn-save" title="Save current file (Ctrl+S)">Save</button>
+        <button id="btn-browser" title="Open current HTML preview in a new browser tab">Browser</button>
+      </div>
+    </div>
+
+    <!-- 4-Way Layout Switcher -->
+    <div class="layout-segmented" role="group" aria-label="Layout Mode">
+      <button data-layout="side" class="active" title="Code Left, Output Right">Side-by-Side</button>
+      <button data-layout="top" title="Code Top, Output Bottom">Top-Bottom</button>
+      <button data-layout="code" title="Only Code Editor">Code Only</button>
+      <button data-layout="output" title="Only Live Output">Output Only</button>
+    </div>
+
+    <div class="btn-group">
+      <button id="btn-font-dec" title="Decrease Font Size">A-</button>
+      <button id="btn-font-inc" title="Increase Font Size">A+</button>
+      <select id="theme-select" title="Color Theme">
+        <option value="dark">Dark Studio</option>
+        <option value="light">Classic Notepad</option>
+        <option value="warm">Warm Paper</option>
+      </select>
+      <div id="status-badge" class="status-badge ok">✓ 0 Errors</div>
+    </div>
+  </header>
+
+  <div class="workbench-strip">
+    <span class="crumb">WORKSPACE</span><span class="crumb">/</span><strong id="project-name" style="font-size:11px">Untitled Project</strong>
+    <span class="spacer"></span>
+    <button id="btn-find" class="quiet-btn" title="Find in file (Ctrl+F)">Find</button>
+    <button id="btn-command" class="quiet-btn" title="Command palette (Ctrl+Shift+P)">⌘ Commands</button>
+    <button id="btn-settings" class="quiet-btn" title="Workspace settings">Settings</button>
+  </div>
+  <div id="tabbar" class="tabbar" role="tablist" aria-label="Open files">
+    <button class="file-tab active" role="tab" aria-selected="true">index.html <span class="dirty" id="dirty-indicator"></span></button>
+  </div>
+  <div id="findbar" class="findbar">
+    <input id="find-input" placeholder="Find" aria-label="Find text" />
+    <input id="replace-input" placeholder="Replace" aria-label="Replace text" />
+    <button id="find-next">Next</button><button id="replace-one">Replace</button><button id="replace-all">All</button><button id="find-close" title="Close">✕</button>
+  </div>
+  <!-- Main Workspace -->
+  <main id="workspace" class="workspace layout-side">
+    <aside id="project-sidebar" class="project-sidebar" aria-label="Project explorer">
+      <div class="sidebar-heading"><span>EXPLORER</span><span id="project-file-count">0 files</span></div>
+      <div class="sidebar-actions">
+        <button id="sidebar-open-file" title="Open a file">＋ File</button>
+        <button id="sidebar-open-folder" title="Open project folder">＋ Folder</button>
+      </div>
+      <div id="project-tree" class="project-tree">
+        <div class="tree-empty">Open a folder to browse project files.</div>
+      </div>
+      <div class="sidebar-foot">LOCAL WORKSPACE</div>
+    </aside>
+    <!-- Editor Pane -->
+    <section id="editor-pane" class="pane">
+      <div class="pane-header">
+        <span id="file-label">untitled.html</span>
+        <span id="editor-language-label">SOURCE EDITOR</span>
+      </div>
+      <div class="editor-container">
+        <div id="gutter" class="gutter"></div>
+        <div class="code-area-wrap">
+          <pre id="highlight-layer" aria-hidden="true"></pre>
+          <textarea id="code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Type your HTML code here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Draggable Divider -->
+    <div id="resizer" class="resizer"></div>
+
+    <!-- Preview Pane -->
+    <section id="preview-pane" class="pane">
+      <div class="pane-header">
+        <span>LIVE PREVIEW</span>
+        <div class="preview-tools"><select id="preview-size" aria-label="Preview size"><option value="100%">Desktop</option><option value="768px">Tablet</option><option value="390px">Mobile</option></select><button id="preview-refresh" title="Refresh preview">↻</button><span id="preview-state">Auto</span></div>
+      </div>
+      <iframe id="preview-frame" title="Live HTML Output" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
+    </section>
+  </main>
+
+  <!-- Bottom Plain-English Error List -->
+  <footer id="error-console" class="error-console"></footer>
+  <div class="statusbar"><span id="status-filetype">HTML</span><span id="status-encoding">UTF-8</span><span id="status-lines">1 line</span><span class="push"></span><span id="status-save">Local draft</span><span>WORKBENCH · BY AARAV</span></div>
+
+  <input type="file" id="file-input" accept=".html,.htm,.txt,.css,.js,.json,.md,.svg,.xml" class="hidden" />
+  <input type="file" id="project-input" class="hidden" webkitdirectory directory multiple />
+
+  <div id="command-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="palette"><input id="command-search" placeholder="Search files and commands…" autocomplete="off" /><div id="command-list" class="palette-list"></div></div>
+  </div>
+  <aside id="settings-panel" class="settings-panel" aria-label="Settings">
+    <h3>Workspace settings</h3>
+    <div class="setting-row"><span>Editor font size</span><span><button id="setting-font-down">−</button> <b id="setting-font-value">15px</b> <button id="setting-font-up">+</button></span></div>
+    <div class="setting-row"><span>Word wrap</span><input id="setting-wrap" type="checkbox" /></div>
+    <div class="setting-row"><span>Auto-save locally</span><input id="setting-autosave" type="checkbox" checked /></div>
+    <div class="setting-row"><span>Preview updates automatically</span><input id="setting-live" type="checkbox" checked /></div>
+    <p style="color:var(--text-muted);font-size:11px;line-height:1.5;margin-top:13px">WORKBENCH keeps browser drafts and preferences on this device. The native terminal is available in the desktop build; AI Coding Studio uses the desktop credential store and requires a configured provider key.</p>
+  </aside>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="rank.js"></script>
+  <script src="html-knowledge-base.js"></script>
+  <script src="native.js"></script>
+  <script src="project.js"></script>
+  <script src="shell.js"></script>
+  <script src="themes.js"></script>
+  <script src="tools.js"></script>
+  <script src="source.js"></script>
+  <script src="debug.js"></script>
+  <script src="lsp.js"></script>
+  <link rel="stylesheet" href="vendor/xterm/xterm.css"><script src="vendor/xterm/xterm.js"></script><script src="vendor/xterm/addon-fit.js"></script><script src="vendor/xterm/addon-search.js"></script><script src="term.js"></script><script src="vendor/vs/loader.js"></script>
+  <script src="editor.js"></script>
+  <script src="ai.js"></script>
+  <script src="extensions.js"></script>
+</body>
+</html>

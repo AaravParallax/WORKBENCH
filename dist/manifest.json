@@ -1,0 +1,16 @@
+{
+  "name": "WORKBENCH by Aarav",
+  "short_name": "WORKBENCH",
+  "description": "Build. Run. Refine. A local-first HTML development workspace by Aarav.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1016",
+  "theme_color": "#0d1016",
+  "icons": [
+    {
+      "src": "assets/workbench-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
