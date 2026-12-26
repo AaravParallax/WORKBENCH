@@ -135,6 +135,34 @@ jobs:
           $env:PATH = "$npmBin;$env:PATH"
           Get-Command pyright-langserver | Format-List Source
 
+      # TEMPORARY diagnostic: time a raw LSP initialize handshake against the installed server.
+      - name: Diagnose Pyright initialize handshake
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = 'cmd'
+          $psi.Arguments = '/D /S /C "pyright-langserver --stdio"'
+          $psi.RedirectStandardInput = $true
+          $psi.RedirectStandardOutput = $true
+          $psi.RedirectStandardError = $true
+          $psi.UseShellExecute = $false
+          $psi.WorkingDirectory = (Get-Location).Path
+          $p = [System.Diagnostics.Process]::Start($psi)
+          $dir = (Resolve-Path 'package.json').Path | Split-Path
+          $root = 'file:///' + ($dir -replace '\\','/')
+          $body = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":"' + $root + '","workspaceFolders":[{"uri":"' + $root + '","name":"w"}],"capabilities":{}}}'
+          $bytes = [Text.Encoding]::UTF8.GetBytes($body)
+          $frame = "Content-Length: $($bytes.Length)`r`n`r`n" + $body
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $p.StandardInput.Write($frame); $p.StandardInput.Flush()
+          $readTask = $p.StandardOutput.ReadLineAsync()
+          if ($readTask.Wait(120000)) { Write-Host "first stdout line after $($sw.Elapsed.TotalSeconds)s: $($readTask.Result)" }
+          else { Write-Host "NO stdout within 120s" }
+          Write-Host "process alive: $(-not $p.HasExited)"
+          if (-not $p.HasExited) { $p.Kill() }
+          Write-Host "stderr:"; Write-Host ($p.StandardError.ReadToEnd())
+
       - name: Build frontend distribution
         run: npm run dist
 
