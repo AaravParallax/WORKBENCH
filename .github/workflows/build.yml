@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: - name: Checkout   uses: - name: Checkout   uses: actions/checkout@v4   with:     ref: main     fetch-depth: 0   with:     ref: main     fetch-depth: 0
 
       - name: Validate release tag
         if: startsWith(github.ref, 'refs/tags/')
