@@ -1,0 +1,25 @@
+name: Publish Windows Installer
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/publish-installer.yml"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified Windows build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51994800410 --repo "${GITHUB_REPOSITORY}" --name "WORKBENCH-Windows-77bfb43dc8e65d61289152e8c66d438e89dc689b601c541de107cbcf7825e00f" --dir installer
+      - name: Publish direct EXE release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s installer/WORKBENCH-Setup.exe
+          gh release create v1.0.0 installer/WORKBENCH-Setup.exe --repo "${GITHUB_REPOSITORY}" --title "WORKBENCH 1.0.0" --notes "Windows installer for WORKBENCH."
