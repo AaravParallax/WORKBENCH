@@ -12,15 +12,36 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Download verified Windows build artifact
+      - name: Wait for the Windows build of this exact commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 51994800410 --repo "${GITHUB_REPOSITORY}" --name "WORKBENCH-Windows-77bfb43dc8e65d61289152e8c66d438e89dc689b601c541de107cbcf7825e00f" --dir installer
-      - name: Publish both EXE files to the existing release
+          for attempt in $(seq 1 120); do
+            runs=$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow build.yml --commit "${GITHUB_SHA}" --event push --limit 10 --json databaseId,status,conclusion)
+            run_id=$(echo "$runs" | jq -r '[.[] | select(.status == "completed" and .conclusion == "success")][0].databaseId // empty')
+            if [ -n "$run_id" ]; then
+              echo "WINDOWS_RUN_ID=$run_id" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            failed=$(echo "$runs" | jq -r '[.[] | select(.status == "completed" and .conclusion != "success")][0].databaseId // empty')
+            if [ -n "$failed" ]; then
+              echo "Windows verification run $failed failed; refusing to replace the release."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "Timed out waiting for the Windows build of ${GITHUB_SHA}."
+          exit 1
+      - name: Download verified Windows build artifacts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh run download "$WINDOWS_RUN_ID" --repo "${GITHUB_REPOSITORY}" --name "WORKBENCH-Windows-${GITHUB_SHA}" --dir installer
           test -s installer/WORKBENCH-Setup.exe
           test -s installer/WORKBENCH.exe
-          gh release upload v1.0.0 installer/WORKBENCH-Setup.exe installer/WORKBENCH.exe --repo "${GITHUB_REPOSITORY}" --clobber
+          test -s installer/SHA256SUMS.txt
+      - name: Replace old release assets with the new verified build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.0.0 installer/WORKBENCH-Setup.exe installer/WORKBENCH.exe installer/SHA256SUMS.txt installer/package-lock.json installer/Cargo.lock --repo "${GITHUB_REPOSITORY}" --clobber
