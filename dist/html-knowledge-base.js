@@ -390,7 +390,7 @@
     const commandList = document.getElementById("command-list");
     const settingsPanel = document.getElementById("settings-panel");
     const findbar = document.getElementById("findbar");
-    let docs = [{ id: 1, name: "index.html", code: "", saved: "" }];
+    let docs = [{ id: 1, name: "Untitled", code: "", saved: "" }];
     let activeDoc = 1, nextDocId = 2, commandIndex = 0;
     let autoSave = true, livePreview = true;
     const notify = (message) => { toastEl.textContent = message; toastEl.classList.add("show"); clearTimeout(notify.timer); notify.timer=setTimeout(()=>toastEl.classList.remove("show"),2200); };
@@ -400,7 +400,7 @@
       docs.forEach(d=>{ const b=document.createElement("button"); b.className="file-tab"+(d.id===activeDoc?" active":""); b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(d.id===activeDoc)); b.textContent=d.name; if(d.code!==d.saved){const dot=document.createElement("span");dot.className="dirty";dot.textContent="●";b.appendChild(dot);} b.addEventListener("click",()=>switchDoc(d.id)); tabbar.appendChild(b); });
     }
     function switchDoc(id) { syncActiveDoc(); activeDoc=id; const d=docs.find(x=>x.id===id); codeInput.value=d.code; currentFileName=d.name; fileLabel.textContent=d.name; renderTabs(); renderAll(); }
-    function newDoc(name="untitled.html", code="") { syncActiveDoc(); const eol=code.includes("\r\n")?"\r\n":"\n"; code=code.replace(/\r\n/g,"\n"); const d={id:nextDocId++,name,code,saved:code,eol}; docs.push(d); switchDoc(d.id); notify("New file created"); }
+    function newDoc(name="Untitled", code="") { syncActiveDoc(); const eol=code.includes("\r\n")?"\r\n":"\n"; code=code.replace(/\r\n/g,"\n"); const d={id:nextDocId++,name,code,saved:code,eol}; docs.push(d); switchDoc(d.id); notify("New file created"); }
     function persistDocs() { if(!autoSave)return; try{localStorage.setItem("rustypad_docs",JSON.stringify(docs));localStorage.setItem("rustypad_active",String(activeDoc));}catch(e){notify("Local storage is full; export your work.");} }
     const originalRenderAll=renderAll;
     renderAll=function(){ originalRenderAll(); syncActiveDoc(); renderTabs(); persistDocs(); };
@@ -446,7 +446,7 @@
     codeInput.addEventListener("input",()=>{const d=docs.find(x=>x.id===activeDoc);if(d){d.code=codeInput.value;renderTabs();}});
     window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="p"){e.preventDefault();openPalette();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"){e.preventDefault();openFind();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();newDoc();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveCurrentFile();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="o"){e.preventDefault();openNativeFile();}else if(e.key==="Escape"){closePalette();settingsPanel.classList.remove("open");}});
     // Restore multi-document workspace if present.
-    try{const stored=JSON.parse(localStorage.getItem("rustypad_docs")||"null");if(Array.isArray(stored)&&stored.length){docs=stored;nextDocId=Math.max(...docs.map(d=>d.id||0))+1;activeDoc=Number(localStorage.getItem("rustypad_active"))||docs[0].id;const d=docs.find(x=>x.id===activeDoc)||docs[0];activeDoc=d.id;codeInput.value=d.code||"";currentFileName=d.name||"index.html";fileLabel.textContent=currentFileName;renderTabs();}}catch(e){}
+    try{const stored=JSON.parse(localStorage.getItem("rustypad_docs")||"null");if(Array.isArray(stored)&&stored.length){docs=stored;nextDocId=Math.max(...docs.map(d=>d.id||0))+1;activeDoc=Number(localStorage.getItem("rustypad_active"))||docs[0].id;const d=docs.find(x=>x.id===activeDoc)||docs[0];activeDoc=d.id;codeInput.value=d.code||"";currentFileName=d.name||"Untitled";fileLabel.textContent=currentFileName;renderTabs();}}catch(e){}
     const wrapSaved=localStorage.getItem("rustypad_wrap")==="true";document.getElementById("setting-wrap").checked=wrapSaved;if(wrapSaved){codeInput.style.whiteSpace="pre-wrap";highlightLayer.style.whiteSpace="pre-wrap";}
 
     // Initialize Clean Blank Notepad + Restore Theme
@@ -556,7 +556,7 @@
       Array.from(tabbar.querySelectorAll(".file-tab")).forEach((button,index)=>{
         const doc=docs[index]; if(!doc)return;
         const close=document.createElement("span"); close.className="tab-close"; close.setAttribute("role","button"); close.setAttribute("aria-label",`Close ${doc.name}`); close.textContent="×";
-        close.addEventListener("click",e=>{e.stopPropagation();if(doc.code!==doc.saved&&!confirm(`Discard unsaved changes in ${doc.name}?`))return;docs=docs.filter(x=>x.id!==doc.id);if(!docs.length){docs=[{id:nextDocId++,name:"index.html",code:"",saved:""}];}if(activeDoc===doc.id){activeDoc=docs[Math.max(0,index-1)].id;const d=docs.find(x=>x.id===activeDoc);codeInput.value=d.code;currentFileName=d.name;fileLabel.textContent=d.name;}renderTabs();renderAll();});
+        close.addEventListener("click",e=>{e.stopPropagation();if(doc.code!==doc.saved&&!confirm(`Discard unsaved changes in ${doc.name}?`))return;docs=docs.filter(x=>x.id!==doc.id);if(!docs.length){docs=[{id:nextDocId++,name:"Untitled",code:"",saved:""}];}if(activeDoc===doc.id){activeDoc=docs[Math.max(0,index-1)].id;const d=docs.find(x=>x.id===activeDoc);codeInput.value=d.code;currentFileName=d.name;fileLabel.textContent=d.name;}renderTabs();renderAll();});
         button.appendChild(close);
       });
     };
