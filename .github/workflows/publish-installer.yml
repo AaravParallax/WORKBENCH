@@ -1,5 +1,4 @@
 name: Publish Windows Installer
-# Re-run release publishing after the latest verified Windows build.
 on:
   workflow_dispatch:
   push:
@@ -26,12 +25,12 @@ jobs:
             fi
             failed=$(echo "$runs" | jq -r '[.[] | select(.status == "completed" and .conclusion != "success")][0].databaseId // empty')
             if [ -n "$failed" ]; then
-              echo "Windows verification run $failed failed; refusing to replace the release."
+              echo "Windows verification run $failed failed; refusing to publish."
               exit 1
             fi
             sleep 30
           done
-          echo "Timed out waiting for the Windows build of ${GITHUB_SHA}."
+          echo "Timed out waiting for Windows build of ${GITHUB_SHA}."
           exit 1
       - name: Download verified Windows build artifacts
         env:
@@ -41,8 +40,8 @@ jobs:
           test -s installer/WORKBENCH-Setup.exe
           test -s installer/WORKBENCH.exe
           test -s installer/SHA256SUMS.txt
-      - name: Replace old release assets with the new verified build
+      - name: Publish new version with latest build assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload v1.0.0 installer/WORKBENCH-Setup.exe installer/WORKBENCH.exe installer/SHA256SUMS.txt installer/package-lock.json installer/Cargo.lock --repo "${GITHUB_REPOSITORY}" --clobber
+          gh release create v1.0.1 installer/WORKBENCH-Setup.exe installer/WORKBENCH.exe installer/SHA256SUMS.txt installer/package-lock.json installer/Cargo.lock --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --title "WORKBENCH 1.0.1" --notes "New Windows build containing the latest verified main-branch commits."
