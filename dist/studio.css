@@ -175,3 +175,8 @@ body:is([data-space=run],[data-space=source],[data-space=debug],[data-space=ai],
 .extension-manager .act{margin:8px 8px 8px 0}
 .extension-list{display:flex;flex-direction:column;gap:10px}
 .extension-card{border:1px solid var(--rule);background:var(--slab);border-radius:var(--r);padding:14px}
+
+/* Classic Notepad Mode (scoped strictly to the editor container) */
+.editor-container.wb-notepad-mode{padding:0;background:#ffffff;border:1px solid #c0c0c0;color:#000000}
+.editor-container.wb-notepad-mode .monaco-editor,.editor-container.wb-notepad-mode .monaco-editor-background,.editor-container.wb-notepad-mode .monaco-editor .margin{background-color:#ffffff}
+.editor-container.wb-notepad-mode .monaco-scrollable-element .scrollbar{background:#f0f0f0}

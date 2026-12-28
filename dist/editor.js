@@ -89,8 +89,131 @@ if (window.require) {
       ["Go to symbol", "Ctrl+Shift+O", () => run("editor.action.quickOutline")],
       ["Toggle minimap", "", () => { const on = !ed.getRawOptions().minimap.enabled; ed.updateOptions({ minimap: { enabled: on } }); localStorage.setItem("wb_minimap", on); }]);
 
-    window.addEventListener("wb-theme", () => { defineTheme(); monaco.editor.setTheme("wb"); });
-    ["btn-font-inc", "btn-font-dec"].forEach(id => document.getElementById(id).addEventListener("click", () => { ed.updateOptions({ fontSize }); split?.updateOptions({ fontSize }); }));
+    // Classic Notepad Mode: reversible visual mode for the editor area only.
+    let notepadMode = false;
+    let savedOptions = null;
+    const notepadTheme = () => {
+      const t = WBThemes.get();
+      // Preserve syntax highlighting tokens using high-contrast colors on classic white paper.
+      const syn = t.dark
+        ? { comment: "#008000", keyword: "#0000ff", string: "#a31515", number: "#098658", type: "#267f99", tag: "#800000", attr: "#e50000" }
+        : t.syn;
+      const rule = (token, c) => ({ token, foreground: c.slice(1) });
+      return {
+        base: "vs",
+        inherit: true,
+        rules: [
+          rule("", "#000000"),
+          rule("comment", syn.comment),
+          rule("keyword", syn.keyword),
+          rule("string", syn.string),
+          rule("number", syn.number),
+          rule("type", syn.type),
+          rule("tag", syn.tag),
+          rule("metatag", syn.tag),
+          rule("attribute.name", syn.attr),
+          rule("attribute.value", syn.string)
+        ],
+        colors: {
+          "editor.background": "#ffffff",
+          "editor.foreground": "#000000",
+          "editorLineNumber.foreground": "#6e6e6e",
+          "editorLineNumber.activeForeground": "#000000",
+          "editorCursor.foreground": "#000000",
+          "editor.selectionBackground": "#0078d755",
+          "editor.inactiveSelectionBackground": "#c6c6c688",
+          "editor.lineHighlightBackground": "#00000000",
+          "editor.lineHighlightBorder": "#00000000",
+          "editorWidget.background": "#f3f3f3",
+          "editorWidget.border": "#c0c0c0",
+          "focusBorder": "#0078d7",
+          "editorError.foreground": "#d13438",
+          "editorWarning.foreground": "#986f0b",
+          "scrollbarSlider.background": "#c2c2c2aa",
+          "scrollbarSlider.hoverBackground": "#9e9e9ecc",
+          "scrollbarSlider.activeBackground": "#787878dd"
+        }
+      };
+    };
+    const notepadOptions = () => ({
+      fontFamily: '"Consolas", "Lucida Console", "Courier New", monospace',
+      fontSize: 15,
+      lineHeight: 20,
+      renderLineHighlight: "none",
+      cursorStyle: "line",
+      cursorBlinking: "blink",
+      scrollBeyondLastLine: false,
+      padding: { top: 8, bottom: 8 },
+      scrollbar: { verticalScrollbarSize: 17, horizontalScrollbarSize: 17, verticalSliderSize: 17, horizontalSliderSize: 17 }
+    });
+    function applyNotepadMode(on) {
+      notepadMode = Boolean(on);
+      box.classList.toggle("wb-notepad-mode", notepadMode);
+      if (notepadMode) {
+        if (!savedOptions) {
+          const raw = ed.getRawOptions();
+          savedOptions = {
+            fontFamily: raw.fontFamily ?? "",
+            fontSize,
+            lineHeight: raw.lineHeight ?? 0,
+            renderLineHighlight: raw.renderLineHighlight ?? "line",
+            cursorStyle: raw.cursorStyle ?? "line",
+            cursorBlinking: raw.cursorBlinking ?? "blink",
+            scrollBeyondLastLine: raw.scrollBeyondLastLine ?? true,
+            padding: raw.padding ?? { top: 0, bottom: 0 },
+            scrollbar: {
+              verticalScrollbarSize: raw.scrollbar?.verticalScrollbarSize ?? 14,
+              horizontalScrollbarSize: raw.scrollbar?.horizontalScrollbarSize ?? 12,
+              verticalSliderSize: raw.scrollbar?.verticalSliderSize ?? 14,
+              horizontalSliderSize: raw.scrollbar?.horizontalSliderSize ?? 12
+            }
+          };
+        }
+        monaco.editor.defineTheme("wb-notepad", notepadTheme());
+        monaco.editor.setTheme("wb-notepad");
+        const opts = notepadOptions();
+        ed.updateOptions(opts);
+        split?.updateOptions(opts);
+      } else {
+        defineTheme();
+        monaco.editor.setTheme("wb");
+        const restore = savedOptions ? { ...savedOptions, fontSize } : { fontSize };
+        ed.updateOptions(restore);
+        split?.updateOptions(restore);
+        savedOptions = null;
+      }
+      window.dispatchEvent(new CustomEvent("wb-notepad-mode", { detail: { enabled: notepadMode } }));
+    }
+    const toggleNotepadMode = () => applyNotepadMode(!notepadMode);
+    window.toggleNotepadMode = toggleNotepadMode;
+    window.isNotepadMode = () => notepadMode;
+    commands.push(["Toggle Classic Notepad Mode", "Ctrl+Alt+N", toggleNotepadMode]);
+
+    window.addEventListener("keydown", e => {
+      if (!(e.ctrlKey || e.metaKey) || !e.altKey || e.shiftKey || e.key.toLowerCase() !== "n") return;
+      const target = e.target;
+      const inEditor = target?.closest?.(".monaco-editor");
+      const inField = target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable);
+      if (inField && !inEditor) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toggleNotepadMode();
+    }, true);
+
+    window.addEventListener("wb-theme", () => {
+      defineTheme();
+      if (notepadMode) {
+        monaco.editor.defineTheme("wb-notepad", notepadTheme());
+        monaco.editor.setTheme("wb-notepad");
+      } else {
+        monaco.editor.setTheme("wb");
+      }
+    });
+    ["btn-font-inc", "btn-font-dec"].forEach(id => document.getElementById(id).addEventListener("click", () => {
+      if (savedOptions) savedOptions.fontSize = fontSize;
+      ed.updateOptions({ fontSize });
+      split?.updateOptions({ fontSize });
+    }));
     document.getElementById("setting-wrap").addEventListener("change", e => { const wordWrap = e.target.checked ? "on" : "off"; ed.updateOptions({ wordWrap }); split?.updateOptions({ wordWrap }); });
     renderTabs();
     updateStatus();
