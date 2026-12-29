@@ -111,6 +111,35 @@
   // A dragged preview returns to its corner when the window changes size.
   addEventListener("resize", () => Object.assign(pane.style, { left: "", top: "", right: "", bottom: "" }));
   home.append(make("h2", { textContent: "Build. Run. Refine. Created by Aarav." }));
+
+  // Web-only desktop download. Tauri's native bridge is present only in the installed desktop app.
+  if (!window.__TAURI_INTERNALS__) {
+    const download = make("section", { className: "desktop-download", "aria-labelledby": "desktop-download-title" },
+      make("div", { className: "desktop-download__eyebrow" }, make("span", { className: "desktop-download__pulse" }), "THE WORKBENCH DESKTOP EXPERIENCE"),
+      make("div", { className: "desktop-download__content" },
+        make("div", { className: "desktop-download__copy" },
+          make("span", { className: "desktop-download__overline", textContent: "BEYOND THE BROWSER" }),
+          make("h2", { id: "desktop-download-title", textContent: "Your workflow. Without limits." }),
+          make("p", { textContent: "Take WORKBENCH to your desktop. A focused, native workspace built for the way you create, build and refine." }),
+          make("div", { className: "desktop-download__meta" }, make("span", {}, "WINDOWS 10 / 11"), make("i"), make("span", {}, "64-BIT")),
+          make("a", { className: "desktop-download__button", href: "https://github.com/AaravParallax/WORKBENCH/releases/latest/download/WORKBENCH-Setup.exe", "aria-label": "Download the latest WORKBENCH Windows installer", rel: "noopener" },
+            make("span", { className: "desktop-download__button-icon", "aria-hidden": "true", textContent: "↓" }),
+            make("span", {}, make("strong", { textContent: "Download for Windows" }), make("small", { textContent: "Latest stable desktop release" })),
+            make("span", { className: "desktop-download__arrow", "aria-hidden": "true", textContent: "↗" })),
+          make("span", { className: "desktop-download__footnote", textContent: "Free download · No GitHub account required" })),
+        make("div", { className: "desktop-download__art", "aria-hidden": "true" },
+          make("div", { className: "desktop-download__orb" }),
+          make("div", { className: "desktop-download__window" },
+            make("div", { className: "desktop-download__window-bar" }, make("span"), make("span"), make("span"), make("b", { textContent: "WORKBENCH / DESKTOP" })),
+            make("div", { className: "desktop-download__window-body" },
+              make("div", { className: "desktop-download__window-rail" }, make("i"), make("i"), make("i"), make("i")),
+              make("div", { className: "desktop-download__code" },
+                make("span", { textContent: "01  " }), make("b", { textContent: "const" }), " workspace = ",
+                make("em", { textContent: '"yours"' }), ";", make("br"),
+                make("span", { textContent: "02  " }), make("b", { textContent: "build" }), "();", make("br"),
+                make("span", { textContent: "03  " }), make("b", { textContent: "refine" }), "();"))))));
+    home.append(download);
+  }
   title();
   drawer(localStorage.getItem("wb_drawer") === "true");
   go("home");
