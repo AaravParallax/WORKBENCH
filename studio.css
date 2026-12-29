@@ -180,3 +180,39 @@ body:is([data-space=run],[data-space=source],[data-space=debug],[data-space=ai],
 .editor-container.wb-notepad-mode{padding:0;background:#ffffff;border:1px solid #c0c0c0;color:#000000}
 .editor-container.wb-notepad-mode .monaco-editor,.editor-container.wb-notepad-mode .monaco-editor-background,.editor-container.wb-notepad-mode .monaco-editor .margin{background-color:#ffffff}
 .editor-container.wb-notepad-mode .monaco-scrollable-element .scrollbar{background:#f0f0f0}
+
+/* Web-only desktop download finale */
+.desktop-download{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr;gap:26px;max-width:1180px;margin:clamp(52px,8vw,100px) auto 34px;padding:clamp(24px,5vw,58px);overflow:hidden;border:1px solid #343943;border-radius:28px;background:radial-gradient(ellipse at 82% 12%,#59647b55 0,transparent 34%),radial-gradient(ellipse at 8% 100%,#b4c3d51c 0,transparent 38%),linear-gradient(135deg,#1c2028 0%,#111419 58%,#1b2028 100%);box-shadow:0 32px 90px -42px #000, inset 0 1px #ffffff12}
+.desktop-download:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.2;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(110deg,#000,transparent 78%)}
+.desktop-download__eyebrow{display:flex;align-items:center;gap:10px;color:#c2cad6;font:600 10px/1 var(--mono);letter-spacing:.2em}
+.desktop-download__pulse{width:7px;height:7px;border-radius:50%;background:#cbd5e1;box-shadow:0 0 0 5px #cbd5e11c,0 0 18px #dbeafe99}
+.desktop-download__content{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);align-items:center;gap:clamp(24px,5vw,64px)}
+.desktop-download__copy{max-width:590px}
+.desktop-download__overline{display:block;margin-bottom:15px;color:#9ba8ba;font:11px var(--mono);letter-spacing:.16em}
+.desktop-download__copy h2{max-width:560px;margin:0 0 16px;color:#f3f5f8;font:400 clamp(36px,5vw,64px)/.98 var(--display);letter-spacing:-.045em}
+.desktop-download__copy p{max-width:480px;color:#aeb7c4;font-size:15px;line-height:1.8}
+.desktop-download__meta{display:flex;align-items:center;gap:12px;margin:22px 0 24px;color:#8f9aaa;font:10px var(--mono);letter-spacing:.13em}
+.desktop-download__meta i{width:3px;height:3px;border-radius:50%;background:#778395}
+.desktop-download__button{display:inline-flex;align-items:center;gap:13px;min-height:68px;padding:10px 18px;color:#11151b;text-decoration:none;border:1px solid #f2f5f8;border-radius:14px;background:linear-gradient(135deg,#f5f7fa,#cbd3de);box-shadow:0 10px 30px #0005,inset 0 1px #fff;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,filter .22s}
+.desktop-download__button:hover{transform:translateY(-3px);filter:brightness(1.04);box-shadow:0 18px 42px #0007,inset 0 1px #fff}
+.desktop-download__button:active{transform:translateY(-1px)}
+.desktop-download__button-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#171c25;color:#fff;font:26px/1 system-ui}
+.desktop-download__button>span:nth-child(2){display:flex;flex-direction:column;gap:3px}
+.desktop-download__button strong{font-size:14px;font-weight:700}
+.desktop-download__button small{color:#555f6e;font-size:10px}
+.desktop-download__arrow{margin-left:12px;font-size:18px}
+.desktop-download__footnote{display:block;margin-top:13px;color:#8792a1;font-size:11px}
+.desktop-download__art{position:relative;display:grid;place-items:center;min-height:250px;perspective:900px}
+.desktop-download__orb{position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8e0ec55,transparent 62%);filter:blur(8px)}
+.desktop-download__window{position:relative;width:min(100%,380px);overflow:hidden;border:1px solid #aab5c633;border-radius:15px;background:#11151d;box-shadow:0 28px 65px #0009,0 0 0 7px #ffffff08;transform:rotateY(-12deg) rotateX(5deg);transition:transform .35s}
+.desktop-download:hover .desktop-download__window{transform:rotateY(-5deg) rotateX(2deg) translateY(-4px)}
+.desktop-download__window-bar{display:flex;align-items:center;gap:6px;height:37px;padding:0 12px;border-bottom:1px solid #ffffff12;background:#202630}
+.desktop-download__window-bar>span{width:7px;height:7px;border-radius:50%;background:#8993a1}
+.desktop-download__window-bar b{margin-left:auto;color:#aeb8c7;font:9px var(--mono);letter-spacing:.1em}
+.desktop-download__window-body{display:flex;min-height:170px}
+.desktop-download__window-rail{display:flex;flex-direction:column;gap:13px;width:42px;padding:18px 15px;border-right:1px solid #ffffff10;background:#181e27}
+.desktop-download__window-rail i{width:11px;height:11px;border:1px solid #8793a566;border-radius:3px}
+.desktop-download__code{padding:24px 16px;color:#c4cedb;font:12px/2 var(--mono)}
+.desktop-download__code>span{color:#687587}.desktop-download__code b{color:#d8c49c;font-weight:500}.desktop-download__code em{color:#a8c4b2;font-style:normal}
+@media(max-width:760px){.desktop-download{margin-top:54px;border-radius:21px}.desktop-download__content{grid-template-columns:1fr}.desktop-download__art{min-height:200px}.desktop-download__window{max-width:340px}.desktop-download__copy h2{font-size:clamp(36px,10vw,52px)}}
+@media(prefers-reduced-motion:reduce){.desktop-download__button,.desktop-download__window{transition:none}}
