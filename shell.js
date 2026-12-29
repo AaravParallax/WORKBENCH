@@ -123,7 +123,7 @@
           make("p", { textContent: "Take WORKBENCH to your desktop. A focused, native workspace built for the way you create, build and refine." }),
           make("div", { className: "desktop-download__meta" }, make("span", {}, "WINDOWS 10 / 11"), make("i"), make("span", {}, "64-BIT")),
           make("a", { className: "desktop-download__button", href: "https://github.com/AaravParallax/WORKBENCH/releases/latest/download/WORKBENCH-Setup.exe", "aria-label": "Download the latest WORKBENCH Windows installer", rel: "noopener" },
-            make("span", { className: "desktop-download__button-icon", "aria-hidden": "true", textContent: "↓" }),
+            make("span", { className: "desktop-download__button-icon", "aria-hidden": "true", innerHTML: '<svg viewBox="0 0 24 24" focusable="false"><path fill="#0078D4" d="M2 3.5 10.8 2.3v8.4H2V3.5Zm10.1-1.3L22 1v9.7h-9.9V2.2ZM2 12.1h8.8v8.4L2 19.3v-7.2Zm10.1 0H22V23l-9.9-1.4v-9.5Z"/></svg>' }),
             make("span", {}, make("strong", { textContent: "Download for Windows" }), make("small", { textContent: "Latest stable desktop release" })),
             make("span", { className: "desktop-download__arrow", "aria-hidden": "true", textContent: "↗" })),
           make("span", { className: "desktop-download__footnote", textContent: "Free download · No GitHub account required" })),
